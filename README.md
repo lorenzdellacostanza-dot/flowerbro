@@ -8,7 +8,7 @@ Negozio online di bouquet e fiori recisi, con catalogo, preferiti, carrello e in
 
 ## Panoramica
 
-Flower Bro! permette di scegliere fiori per un regalo, confrontare le composizioni e inviare un ordine con i dati del destinatario e una dedica. L’interfaccia è in italiano e si adatta a desktop e smartphone.
+Flower Bro! permette di scegliere fiori per un regalo, confrontare le composizioni e inviare un ordine con i dati del destinatario. L’interfaccia è in italiano e si adatta a desktop e smartphone.
 
 ## Architettura
 
@@ -165,8 +165,6 @@ Pagamenti online, gestione delle spedizioni, verifica dell’email e recupero de
 
 ## Crediti
 
-Repository del progetto a cura di [Lorenz Dellacostanza](https://github.com/lorenzdellacostanza-dot).
+Repository del progetto a cura di Matricola 125946 [Lorenz Dellacostanza](https://github.com/lorenzdellacostanza-dot).
 
-Ha collaborato al progetto [ilacola](https://github.com/ilacola).
-
-Struttura del README ispirata a [CigarClubApp](https://github.com/Marco-Pagnanini/CigarClubApp/blob/main/README.md).
+Ha collaborato al progetto Matricola 129368 [ilacola](https://github.com/ilacola).
