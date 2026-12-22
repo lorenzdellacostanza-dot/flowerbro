@@ -139,6 +139,24 @@ class AccountApiTest {
         }
     }
 
+    @Test
+    void acceptsOnlyUtf8JsonWithoutCompression(@TempDir Path directory) throws Exception {
+        try (var context = startApplication(directory.resolve("account.sqlite"));
+                var client = HttpClient.newHttpClient()) {
+            String origin = originOf(context);
+            var logout = request(origin, "/logout", "")
+                    .header("Origin", origin)
+                    .POST(HttpRequest.BodyPublishers.ofString("{}"));
+            assertEquals(415, send(client, logout).statusCode());
+            for (String type : new String[] {"text/plain", "application/json; charset=ISO-8859-1"}) {
+                assertEquals(415, send(client, logout.setHeader("Content-Type", type)).statusCode());
+            }
+            logout.setHeader("Content-Type", "application/json; charset=UTF-8");
+            assertEquals(415, send(client, logout.setHeader("Content-Encoding", "gzip")).statusCode());
+            assertEquals(204, send(client, logout.setHeader("Content-Encoding", "identity")).statusCode());
+        }
+    }
+
     private static ConfigurableApplicationContext startApplication(Path database) {
         String testKey = Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
         return SpringApplication.run(FlowerBroApplication.class,
