@@ -148,6 +148,20 @@ class CheckoutRequestTest {
         assertInvalid(order);
     }
 
+    @Test
+    void requiresCanonicalPositiveProductIdsWithinLongRange() {
+        var order = validOrder();
+        var line = order.at("/items/0").asObject();
+        line.put("productId", Long.toString(Long.MAX_VALUE));
+        assertEquals(Long.MAX_VALUE, CheckoutRequest.from(order).items().firstKey());
+        for (String id : List.of("0", "-1", "01", " 1", "9223372036854775808")) {
+            line.put("productId", id);
+            assertInvalid(order);
+        }
+        line.put("productId", 1);
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
