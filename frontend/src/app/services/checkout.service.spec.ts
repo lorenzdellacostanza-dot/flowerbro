@@ -1,0 +1,61 @@
+import { TestBed } from '@angular/core/testing';
+import { bouquet, loadCatalog, rose } from '../../../testing/catalog';
+import { CartService } from './cart.service';
+import { CheckoutService } from './checkout.service';
+
+describe('CheckoutService', () => {
+  const delivery = {
+    recipient: 'Fiore Test',
+    email: 'regalo@example.invalid',
+    street: 'Via Prova 10',
+    postcode: '00100',
+    city: 'Roma',
+    message: 'Auguri!',
+  };
+  const receipt = { id: '42', count: 2, total: 9 };
+  const sendOrder = vi.fn<typeof fetch>();
+
+  async function setup(quantities: Record<string, number> = { [rose.id]: 2 }) {
+    const catalog = await loadCatalog();
+    const reload = vi.spyOn(catalog, 'reload').mockResolvedValue(undefined);
+    vi.stubGlobal('fetch', sendOrder);
+    localStorage.setItem('flowerbro.cart', JSON.stringify(quantities));
+    const cart = TestBed.inject(CartService);
+    const checkout = TestBed.inject(CheckoutService);
+    TestBed.tick();
+    return { cart, checkout, reload };
+  }
+
+  function submittedOrder(index: number) {
+    return JSON.parse(String(sendOrder.mock.calls[index][1]?.body));
+  }
+
+  afterEach(() => {
+    sendOrder.mockReset();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    localStorage.removeItem('flowerbro.cart');
+  });
+
+  it('sends the displayed unit price and preserves the postal code as text', async () => {
+    const { checkout, cart, reload } = await setup();
+    sendOrder.mockResolvedValueOnce(Response.json(receipt, { status: 201 }));
+    const result = await checkout.confirmOrder(delivery);
+
+    expect(sendOrder).toHaveBeenCalledWith(
+      '/api/orders',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    expect(submittedOrder(0)).toEqual({
+      checkoutKey: expect.any(String),
+      delivery,
+      items: [{ productId: rose.id, expectedPrice: rose.price, quantity: 2 }],
+    });
+    expect(result).toEqual({ status: 'confirmed', receipt });
+    expect(cart.count()).toBe(0);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+});
