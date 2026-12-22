@@ -137,4 +137,18 @@ describe('CartService', () => {
     expect(cart.quantity(bouquet.id)).toBe(0);
     expect(cart.total()).toBe(4.5);
   });
+
+  it('survives corrupted JSON and keeps working when the storage quota is exhausted', async () => {
+    await loadCatalog();
+    localStorage.setItem(storageKey, '{');
+    const cart = restoreCart();
+    expect(cart.count()).toBe(0);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    cart.add(rose.id);
+    expect(cart.total()).toBe(rose.price);
+    cart.remove(rose.id);
+    expect(cart.items()).toEqual([]);
+  });
 });
