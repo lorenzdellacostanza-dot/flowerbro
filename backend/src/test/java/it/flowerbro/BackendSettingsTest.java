@@ -60,4 +60,15 @@ class BackendSettingsTest {
         config.remove("FLOWERBRO_DB_PATH");
         assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment));
     }
+
+    @Test
+    void rejectsInvalidAccountKeysWithoutEchoingTheirValue() {
+        config.remove("FLOWERBRO_DATA_KEY");
+        var missing = assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment));
+        for (String invalid : new String[] {"a".repeat(42), "a".repeat(43), "a".repeat(42) + "!", "a".repeat(43) + "="}) {
+            config.setProperty("FLOWERBRO_DATA_KEY", invalid);
+            var rejected = assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment));
+            assertEquals(missing.getMessage(), rejected.getMessage());
+        }
+    }
 }
