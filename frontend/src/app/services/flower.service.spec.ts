@@ -50,4 +50,11 @@ describe('FlowerService', () => {
     expect(catalog.search({ ...all, sort: 'rating' })).toEqual([lily, rose, bouquet]);
     expect(catalog.search(all)).toEqual([rose, bouquet, lily]);
   });
+
+  it('recommends other products of the same kind and excludes the current id', async () => {
+    const catalog = await loadCatalog();
+    expect(catalog.getRelated({ ...rose })).toEqual([lily]);
+    expect(catalog.getRelated(bouquet)).toEqual([]);
+    expect(catalog.getFlowerById('99')).toBeUndefined();
+  });
 });
