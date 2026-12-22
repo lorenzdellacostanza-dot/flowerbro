@@ -23,4 +23,16 @@ class AccountStoreTest {
         var session = openStore().register(PROFILE, PASSWORD, null).orElseThrow();
         assertEquals(PROFILE, openStore().profile(session.token()).orElseThrow());
     }
+
+    @Test
+    void logoutOnlyRevokesTheSelectedDevice() {
+        var store = openStore();
+        var phone = store.register(PROFILE, PASSWORD, null).orElseThrow();
+        var desktop = store.signIn(PROFILE.email(), PASSWORD, null).orElseThrow();
+
+        store.signOut(phone.token());
+        store.signOut(phone.token());
+        assertTrue(store.profile(phone.token()).isEmpty());
+        assertEquals(PROFILE, store.profile(desktop.token()).orElseThrow());
+    }
 }
