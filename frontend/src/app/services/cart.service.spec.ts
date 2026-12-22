@@ -44,4 +44,18 @@ describe('CartService', () => {
     expect(cart.availableToAdd(rose)).toBe(0);
     expect(cart.exceedsStock()).toBe(false);
   });
+
+  it('rejects invalid quantities and caps untracked inventory at the API limit', async () => {
+    await loadCatalog();
+    const cart = restoreCart();
+    cart.add(bouquet.id, 5);
+    for (const quantity of [-1, 0.5, NaN, Infinity, 2_147_483_648]) {
+      cart.setQuantity(bouquet.id, quantity);
+      expect(cart.quantity(bouquet.id)).toBe(5);
+    }
+    cart.setQuantity(bouquet.id, 2_147_483_647);
+    expect(cart.availableToAdd(bouquet)).toBe(0);
+    cart.add('99');
+    expect(cart.quantity('99')).toBe(0);
+  });
 });
