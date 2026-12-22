@@ -105,6 +105,20 @@ class AccountApiTest {
         }
     }
 
+    @Test
+    void clearsStaleSessionCookiesOnProfileLookup(@TempDir Path directory) throws Exception {
+        try (var context = startApplication(directory.resolve("account.sqlite"));
+                var client = HttpClient.newHttpClient()) {
+            String cookie = "flowerbro-session-local=" + "A".repeat(43);
+            var response = get(client, originOf(context), cookie);
+            assertEquals(200, response.statusCode());
+            assertTrue(JSON.readTree(response.body()).path("profile").isNull());
+            String expired = response.headers().firstValue("Set-Cookie").orElseThrow();
+            assertTrue(expired.startsWith("flowerbro-session-local=;"));
+            assertTrue(expired.contains("Max-Age=0"));
+        }
+    }
+
     private static ConfigurableApplicationContext startApplication(Path database) {
         String testKey = Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
         return SpringApplication.run(FlowerBroApplication.class,
