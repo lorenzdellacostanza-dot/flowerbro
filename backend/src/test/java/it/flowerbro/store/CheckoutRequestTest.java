@@ -162,6 +162,20 @@ class CheckoutRequestTest {
         assertInvalid(order);
     }
 
+    @Test
+    void requiresPositiveIntegerQuantitiesWithoutStringCoercion() {
+        var order = validOrder();
+        var line = order.at("/items/0").asObject();
+        line.put("quantity", Integer.MAX_VALUE);
+        assertEquals(Integer.MAX_VALUE, CheckoutRequest.from(order).items().get(1L).quantity());
+        line.put("quantity", 0);
+        assertInvalid(order);
+        line.put("quantity", -1);
+        assertInvalid(order);
+        line.put("quantity", "2");
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
