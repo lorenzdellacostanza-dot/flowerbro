@@ -44,4 +44,18 @@ class AccountStoreTest {
         assertTrue(store.signIn(PROFILE.email(), "password di prova errata", current.token()).isEmpty());
         assertEquals(PROFILE, store.profile(current.token()).orElseThrow());
     }
+
+    @Test
+    void ignoresExpiredSessionsEvenBeforeTheNextCleanup() throws Exception {
+        var store = openStore();
+        var session = store.register(PROFILE, PASSWORD, null).orElseThrow();
+
+        String url = "jdbc:sqlite:" + directory.resolve("accounts.sqlite").toUri().toASCIIString();
+        try (var connection = java.sql.DriverManager.getConnection(url);
+                var statement = connection.createStatement()) {
+            assertEquals(1, statement.executeUpdate("UPDATE sessions SET expires_at = 0"));
+        }
+        assertTrue(store.profile(session.token()).isEmpty());
+        assertTrue(openStore().profile(session.token()).isEmpty());
+    }
 }
