@@ -56,4 +56,25 @@ describe('AccountService', () => {
     );
     expect(account.profile()).toEqual(profile);
   });
+
+  it('only accepts a complete profile after registration', async () => {
+    request
+      .mockResolvedValueOnce(Response.json({ profile: null }))
+      .mockResolvedValueOnce(Response.json({ profile: { name: profile.name } }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ profile }, { status: 201 }));
+    const account = await openAccount();
+
+    expect(await account.register(profile.name, profile.email, password)).toBeTruthy();
+    expect(account.profile()).toBeNull();
+    expect(await account.register(profile.name, profile.email, password)).toBeNull();
+    expect(request).toHaveBeenLastCalledWith(
+      '/api/account/register',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    expect(JSON.parse(String(request.mock.calls[2][1]?.body))).toEqual({ ...profile, password });
+    expect(account.profile()).toEqual(profile);
+  });
 });
