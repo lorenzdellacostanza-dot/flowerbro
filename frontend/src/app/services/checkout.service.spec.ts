@@ -80,4 +80,18 @@ describe('CheckoutService', () => {
     expect(sendOrder).toHaveBeenCalledOnce();
     expect(reload).toHaveBeenCalledOnce();
   });
+
+  it('retries the same purchase with the original key after a connection loss', async () => {
+    const { checkout, cart } = await setup();
+    sendOrder
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(Response.json(receipt, { status: 201 }));
+    expect((await checkout.confirmOrder(delivery)).status).toBe('error');
+    expect(cart.count()).toBe(2);
+
+    expect((await checkout.confirmOrder({ ...delivery })).status).toBe('confirmed');
+    expect(submittedOrder(0).checkoutKey).toBeTruthy();
+    expect(submittedOrder(1)).toEqual(submittedOrder(0));
+    expect(cart.count()).toBe(0);
+  });
 });
