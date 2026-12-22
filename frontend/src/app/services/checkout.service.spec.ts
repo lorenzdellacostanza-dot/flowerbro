@@ -118,4 +118,17 @@ describe('CheckoutService', () => {
     expect(reload).toHaveBeenCalledOnce();
     expect(cart.quantity(rose.id)).toBe(2);
   });
+
+  it.each([
+    { ...receipt, id: 42 },
+    { ...receipt, count: 1.5 },
+    { ...receipt, total: null },
+  ])('retains the cart when the receipt is malformed (%j)', async (invalid) => {
+    const { checkout, cart, reload } = await setup();
+    sendOrder.mockResolvedValueOnce(Response.json(invalid, { status: 201 }));
+
+    expect((await checkout.confirmOrder(delivery)).status).toBe('error');
+    expect(cart.quantity(rose.id)).toBe(2);
+    expect(reload).not.toHaveBeenCalled();
+  });
 });
