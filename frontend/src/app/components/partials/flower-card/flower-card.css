@@ -10,7 +10,7 @@
   transition: transform .3s ease-out;
 }
 .card-image a:hover img { transform: scale(1.035); }
-.favorite-button { position: absolute; top: .55rem; right: .55rem; }
+.favorite-button { position: absolute; bottom: .55rem; right: .55rem; }
 .favorite-button:focus-visible { outline-offset: 2px; }
 
 .card-body { display: flex; flex-direction: column; justify-content: space-between; gap: .22rem; padding-block: .8rem .35rem; }
@@ -39,5 +39,5 @@
   .card-body h3 { font-size: 1.62rem; }
   .card-caption { font-size: .78rem; }
   .card-price small { display: block; }
-  .favorite-button { top: .35rem; right: .35rem; }
+  .favorite-button { bottom: .35rem; right: .35rem; }
 }
