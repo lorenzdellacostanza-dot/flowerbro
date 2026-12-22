@@ -35,4 +35,13 @@ class AccountStoreTest {
         assertTrue(store.profile(phone.token()).isEmpty());
         assertEquals(PROFILE, store.profile(desktop.token()).orElseThrow());
     }
+
+    @Test
+    void failedSignInLeavesTheExistingSessionIntact() {
+        var store = openStore();
+        var current = store.register(PROFILE, PASSWORD, null).orElseThrow();
+
+        assertTrue(store.signIn(PROFILE.email(), "password di prova errata", current.token()).isEmpty());
+        assertEquals(PROFILE, store.profile(current.token()).orElseThrow());
+    }
 }
