@@ -76,4 +76,24 @@ describe('FlowerService', () => {
     await catalog.reload();
     expect(catalog.search(all)).toEqual([lily]);
   });
+
+  it('skips overlapping requests and lets the user retry a failed initial load', async () => {
+    const fetchCatalog = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+      .mockResolvedValueOnce(Response.json(catalogData([])));
+    vi.stubGlobal('fetch', fetchCatalog);
+    const catalog = TestBed.inject(FlowerService);
+    const initial = catalog.initialize();
+    expect(catalog.isLoading()).toBe(true);
+    await Promise.all([initial, catalog.reload()]);
+    expect(fetchCatalog).toHaveBeenCalledTimes(1);
+    expect(catalog.unavailable()).toBe(true);
+    expect(catalog.isLoading()).toBe(false);
+
+    await catalog.reload();
+    expect(fetchCatalog).toHaveBeenCalledTimes(2);
+    expect(catalog.unavailable()).toBe(false);
+    expect(catalog.getAll()).toEqual([]);
+  });
 });
