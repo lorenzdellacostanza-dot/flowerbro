@@ -72,6 +72,18 @@ class CheckoutRequestTest {
         assertInvalid(order);
     }
 
+    @Test
+    void requiresFiveAsciiDigitsForItalianPostcodes() {
+        var order = validOrder();
+        var delivery = order.get("delivery").asObject();
+        for (String postcode : List.of("0123", "123456", "12 34", "00A00", "１２３４５")) {
+            delivery.put("postcode", postcode);
+            assertInvalid(order);
+        }
+        delivery.put("postcode", 12345);
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
