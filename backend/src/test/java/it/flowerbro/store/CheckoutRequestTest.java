@@ -84,6 +84,19 @@ class CheckoutRequestTest {
         assertInvalid(order);
     }
 
+    @Test
+    void trimsDeliveryEmailButRejectsSpacesAndIncompleteAddresses() {
+        var order = validOrder();
+        var delivery = order.get("delivery").asObject();
+        delivery.put("email", "  regalo+rosa@example.invalid  ");
+        assertEquals("regalo+rosa@example.invalid", CheckoutRequest.from(order).delivery().email());
+
+        for (String invalid : List.of("a@example", "a@@example.it", "a\u00a0b@example.it", "<a@example.it>")) {
+            delivery.put("email", invalid);
+            assertInvalid(order);
+        }
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
