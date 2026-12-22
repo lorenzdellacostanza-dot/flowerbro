@@ -72,4 +72,26 @@ describe('CartService', () => {
     expect(cart.total()).toBe(bouquet.price);
     expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual({ [bouquet.id]: 1 });
   });
+
+  it('restores valid lines but ignores malformed identifiers and stored quantities', async () => {
+    await loadCatalog();
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        [rose.id]: 2,
+        '02': 1,
+        '0': 3,
+        '4': -1,
+        '5': 1.5,
+        '6': '2',
+        '7': 2_147_483_648,
+        '12345678901234567890': 2,
+      }),
+    );
+
+    const cart = restoreCart();
+    expect(cart.count()).toBe(2);
+    expect(cart.quantity(rose.id)).toBe(2);
+    expect(cart.missingItems()).toBe(false);
+  });
 });
