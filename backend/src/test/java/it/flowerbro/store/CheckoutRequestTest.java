@@ -97,6 +97,26 @@ class CheckoutRequestTest {
         }
     }
 
+    @Test
+    void checksAddressLengthsAfterTrimming() {
+        var order = validOrder();
+        var delivery = order.get("delivery").asObject();
+        delivery.put("recipient", " " + "a".repeat(100) + " ");
+        delivery.put("street", "b".repeat(150));
+        delivery.put("city", "c".repeat(100));
+        var address = CheckoutRequest.from(order).delivery();
+        assertEquals(100, address.recipient().length());
+        assertEquals(150, address.street().length());
+        assertEquals(100, address.city().length());
+        assertEquals("IT", address.countryCode());
+
+        for (String field : List.of("recipient", "street", "city")) {
+            var tooLong = order.deepCopy();
+            tooLong.get("delivery").asObject().put(field, delivery.get(field).asString().strip() + "x");
+            assertInvalid(tooLong);
+        }
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
