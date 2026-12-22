@@ -8,8 +8,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 class CheckoutRequestTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -50,12 +53,26 @@ class CheckoutRequestTest {
         assertInvalid(ROSE.replace("\"expectedPrice\":10", "\"expectedPrice\":1.009"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "ordine", "1-1-1-1-1", "D87BDF15-5597-4926-8C03-2B707B748A9F"})
+    void rejectsMalformedOrNoncanonicalCheckoutKeys(String key) {
+        assertInvalid(validOrder().put("checkoutKey", key));
+    }
+
+    private static ObjectNode validOrder() {
+        return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
+    }
+
     private static CheckoutRequest parse(String items) {
         return CheckoutRequest.from(JSON.readTree(CHECKOUT.formatted(items)));
     }
 
     private static void assertInvalid(String items) {
-        Rejection rejection = assertThrows(Rejection.class, () -> parse(items));
+        assertInvalid(JSON.readTree(CHECKOUT.formatted(items)).asObject());
+    }
+
+    private static void assertInvalid(ObjectNode order) {
+        Rejection rejection = assertThrows(Rejection.class, () -> CheckoutRequest.from(order));
         assertEquals(HttpStatus.BAD_REQUEST, rejection.status());
     }
 }
