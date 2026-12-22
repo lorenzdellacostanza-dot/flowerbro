@@ -157,6 +157,21 @@ class AccountApiTest {
         }
     }
 
+    @Test
+    void requiresOneJsonObjectAndKeepsParseErrorsGeneric(@TempDir Path directory) throws Exception {
+        try (var context = startApplication(directory.resolve("account.sqlite"));
+                var client = HttpClient.newHttpClient()) {
+            String origin = originOf(context);
+            for (String body : new String[] {"", "null", "[]", "{} {}", "{\"name\":\"Fiore Test\""}) {
+                var response = post(client, origin, "logout", origin, "", body);
+                assertEquals(400, response.statusCode(), body);
+                assertEquals("Richiesta non valida.", JSON.readTree(response.body()).path("error").asString());
+                assertFalse(response.body().contains("Fiore Test"));
+                assertTrue(response.headers().firstValue("Set-Cookie").isEmpty());
+            }
+        }
+    }
+
     private static ConfigurableApplicationContext startApplication(Path database) {
         String testKey = Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
         return SpringApplication.run(FlowerBroApplication.class,
