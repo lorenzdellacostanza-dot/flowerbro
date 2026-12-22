@@ -107,4 +107,20 @@ describe('CartService', () => {
     expect(cart.exceedsStock()).toBe(false);
     expect(cart.quantity(rose.id)).toBe(3);
   });
+
+  it('waits for the catalog before removing only discontinued lines', async () => {
+    localStorage.setItem(storageKey, JSON.stringify({ [rose.id]: 2, '99': 1 }));
+    const cart = restoreCart();
+    expect(cart.missingItems()).toBe(false);
+    cart.removeMissing();
+    expect(cart.quantity('99')).toBe(1);
+
+    await loadCatalog();
+    expect(cart.missingItems()).toBe(true);
+    cart.removeMissing();
+    expect(cart.missingItems()).toBe(false);
+    expect(cart.quantity('99')).toBe(0);
+    expect(cart.count()).toBe(2);
+    expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual({ [rose.id]: 2 });
+  });
 });
