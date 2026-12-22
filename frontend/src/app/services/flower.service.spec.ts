@@ -25,4 +25,12 @@ describe('FlowerService', () => {
     expect(TestBed.inject(TransferState).hasKey(catalogKey)).toBe(false);
     expect(fetchCatalog).not.toHaveBeenCalled();
   });
+
+  it('matches every word across names, product kinds, composition and tags', async () => {
+    const catalog = await loadCatalog();
+    expect(catalog.search({ ...all, term: '  AMORE   te   singolo ' })).toEqual([rose]);
+    expect(catalog.search({ ...all, term: 'festa\tPEONIE' })).toEqual([bouquet]);
+    expect(catalog.search({ ...all, term: 'giglio white' })).toEqual([lily]);
+    expect(catalog.search({ ...all, term: 'amore giglio' })).toEqual([]);
+  });
 });
