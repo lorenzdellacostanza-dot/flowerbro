@@ -134,6 +134,20 @@ class CheckoutRequestTest {
         assertInvalid(order);
     }
 
+    @Test
+    void acceptsAtMostOneHundredDistinctLinesAndRejectsAnEmptyCart() {
+        var order = validOrder();
+        var items = order.putArray("items");
+        assertInvalid(order);
+        for (int id = 1; id <= 100; id++) {
+            items.addObject().put("productId", String.valueOf(id)).put("quantity", 1).put("expectedPrice", 2);
+        }
+        assertEquals(100, CheckoutRequest.from(order).items().size());
+
+        items.addObject().put("productId", "101").put("quantity", 1).put("expectedPrice", 2);
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
