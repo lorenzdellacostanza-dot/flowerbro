@@ -117,6 +117,23 @@ class CheckoutRequestTest {
         }
     }
 
+    @Test
+    void supportsOptionalMultilineGiftMessagesUpToTwoHundredCharacters() {
+        var order = validOrder();
+        var delivery = order.get("delivery").asObject();
+        assertEquals("", CheckoutRequest.from(order).delivery().message());
+        delivery.putNull("message");
+        assertEquals("", CheckoutRequest.from(order).delivery().message());
+
+        String message = "Auguri!\n" + "a".repeat(192);
+        delivery.put("message", "  " + message + " ");
+        assertEquals(message, CheckoutRequest.from(order).delivery().message());
+        delivery.put("message", message + "x");
+        assertInvalid(order);
+        delivery.put("message", "Ciao\u0000Maria");
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
