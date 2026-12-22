@@ -59,6 +59,19 @@ class CheckoutRequestTest {
         assertInvalid(validOrder().put("checkoutKey", key));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"recipient", "email", "street", "city", "postcode"})
+    void requiresNonblankSingleLineDeliveryFields(String field) {
+        var order = validOrder();
+        var delivery = order.get("delivery").asObject();
+        delivery.remove(field);
+        assertInvalid(order);
+        delivery.put(field, "  ");
+        assertInvalid(order);
+        delivery.put(field, "Roma\nMilano");
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
