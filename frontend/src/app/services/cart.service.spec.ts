@@ -94,4 +94,17 @@ describe('CartService', () => {
     expect(cart.quantity(rose.id)).toBe(2);
     expect(cart.missingItems()).toBe(false);
   });
+
+  it('lets the buyer reduce an old quantity after stock drops', async () => {
+    await loadCatalog();
+    localStorage.setItem(storageKey, JSON.stringify({ [rose.id]: 5 }));
+    const cart = restoreCart();
+    expect(cart.exceedsStock()).toBe(true);
+    expect(cart.availableToAdd(rose)).toBe(0);
+    cart.decrease(rose.id);
+    expect(cart.exceedsStock()).toBe(true);
+    cart.decrease(rose.id);
+    expect(cart.exceedsStock()).toBe(false);
+    expect(cart.quantity(rose.id)).toBe(3);
+  });
 });
