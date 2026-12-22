@@ -94,4 +94,18 @@ describe('CheckoutService', () => {
     expect(submittedOrder(1)).toEqual(submittedOrder(0));
     expect(cart.count()).toBe(0);
   });
+
+  it('starts fresh attempts when the delivery details or quantities change', async () => {
+    const { checkout, cart } = await setup();
+    sendOrder.mockRejectedValue(new Error('offline'));
+    await checkout.confirmOrder(delivery);
+    const updated = { ...delivery, street: 'Via Prova 12' };
+    await checkout.confirmOrder(updated);
+    cart.add(rose.id);
+    await checkout.confirmOrder(updated);
+
+    const keys = [0, 1, 2].map((index) => submittedOrder(index).checkoutKey);
+    expect(new Set(keys).size).toBe(3);
+    expect(cart.count()).toBe(3);
+  });
 });
