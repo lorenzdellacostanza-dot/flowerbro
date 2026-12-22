@@ -58,4 +58,18 @@ describe('CartService', () => {
     cart.add('99');
     expect(cart.quantity('99')).toBe(0);
   });
+
+  it('keeps the last unit until removal and persists the other lines', async () => {
+    await loadCatalog();
+    const cart = restoreCart();
+    cart.add(rose.id, 2);
+    cart.add(bouquet.id);
+    cart.decrease(rose.id);
+    cart.decrease(rose.id);
+    expect(cart.quantity(rose.id)).toBe(1);
+    cart.remove(rose.id);
+    expect(cart.quantity(rose.id)).toBe(0);
+    expect(cart.total()).toBe(bouquet.price);
+    expect(JSON.parse(localStorage.getItem(storageKey)!)).toEqual({ [bouquet.id]: 1 });
+  });
 });
