@@ -37,4 +37,23 @@ describe('AccountService', () => {
     expect(localStorage.getItem('flowerbro.demo-account.v1')).toBeNull();
     expect(account.profile()).toEqual(profile);
   });
+
+  it('allows sign-in after the initial session request fails', async () => {
+    request
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(Response.json({ profile }));
+    const account = await openAccount();
+    expect(account.profile()).toBeNull();
+
+    expect(await account.signIn(profile.email, password)).toBeNull();
+    expect(request).toHaveBeenLastCalledWith(
+      '/api/account/login',
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'same-origin',
+        body: JSON.stringify({ email: profile.email, password }),
+      }),
+    );
+    expect(account.profile()).toEqual(profile);
+  });
 });
