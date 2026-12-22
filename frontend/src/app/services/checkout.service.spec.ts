@@ -69,4 +69,15 @@ describe('CheckoutService', () => {
     expect(result.status).toBe('error');
     expect(sendOrder).not.toHaveBeenCalled();
   });
+
+  it('shares an in-flight submission across repeated clicks', async () => {
+    const { checkout, reload } = await setup();
+    sendOrder.mockResolvedValueOnce(Response.json(receipt, { status: 201 }));
+    const first = checkout.confirmOrder(delivery);
+    const second = checkout.confirmOrder(delivery);
+    expect(second).toBe(first);
+    expect(await second).toEqual({ status: 'confirmed', receipt });
+    expect(sendOrder).toHaveBeenCalledOnce();
+    expect(reload).toHaveBeenCalledOnce();
+  });
 });
