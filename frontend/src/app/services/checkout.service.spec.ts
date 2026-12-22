@@ -108,4 +108,14 @@ describe('CheckoutService', () => {
     expect(new Set(keys).size).toBe(3);
     expect(cart.count()).toBe(3);
   });
+
+  it('refreshes prices on a conflict and leaves the cart available for review', async () => {
+    const { checkout, cart, reload } = await setup();
+    const error = 'Prezzo aggiornato';
+    sendOrder.mockResolvedValueOnce(Response.json({ error }, { status: 409 }));
+
+    expect(await checkout.confirmOrder(delivery)).toEqual({ status: 'error', error });
+    expect(reload).toHaveBeenCalledOnce();
+    expect(cart.quantity(rose.id)).toBe(2);
+  });
 });
