@@ -44,4 +44,19 @@ describe('FlowerFavoritesService', () => {
     await loadCatalog();
     expect(favorites.selectedFlowers()).toEqual([rose]);
   });
+
+  it('keeps favorites usable for the session when storage access is denied', async () => {
+    await loadCatalog();
+    const denied = () => {
+      throw new DOMException('Denied', 'SecurityError');
+    };
+    vi.spyOn(Storage.prototype, 'length', 'get').mockImplementation(denied);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(denied);
+
+    const favorites = restoreFavorites();
+    favorites.toggle(rose);
+    expect(favorites.selectedFlowers()).toEqual([rose]);
+    favorites.toggle(rose);
+    expect(favorites.selectedFlowers()).toEqual([]);
+  });
 });
