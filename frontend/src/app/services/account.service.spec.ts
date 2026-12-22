@@ -77,4 +77,18 @@ describe('AccountService', () => {
     expect(JSON.parse(String(request.mock.calls[2][1]?.body))).toEqual({ ...profile, password });
     expect(account.profile()).toEqual(profile);
   });
+
+  it('uses client-facing messages for rate limits and service failures', async () => {
+    request
+      .mockResolvedValueOnce(Response.json({ profile: null }))
+      .mockResolvedValueOnce(Response.json({ error: 'Email o password errata.' }, { status: 401 }))
+      .mockResolvedValueOnce(Response.json({ error: 'limit' }, { status: 429 }))
+      .mockResolvedValueOnce(Response.json({ error: 'internal detail' }, { status: 500 }));
+    const account = await openAccount();
+    const signIn = () => account.signIn(profile.email, password);
+    expect(await signIn()).toBe('Email o password errata.');
+    expect(await signIn()).toBe('Troppi tentativi. Riprova tra poco.');
+    expect(await signIn()).toBe('Il servizio account non è disponibile. Riprova tra poco.');
+    expect(account.profile()).toBeNull();
+  });
 });
