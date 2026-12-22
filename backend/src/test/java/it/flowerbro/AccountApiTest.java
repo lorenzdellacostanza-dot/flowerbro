@@ -172,6 +172,22 @@ class AccountApiTest {
         }
     }
 
+    @Test
+    void limitsAccountBodiesByBytesRatherThanCharacters(@TempDir Path directory) throws Exception {
+        try (var context = startApplication(directory.resolve("account.sqlite"));
+                var client = HttpClient.newHttpClient()) {
+            String origin = originOf(context);
+            String body = "{\"note\":\"" + "è".repeat(1000) + "\"}";
+            String atLimit = body + " ".repeat(4096 - body.getBytes(StandardCharsets.UTF_8).length);
+            assertEquals(204, post(client, origin, "logout", origin, "", atLimit).statusCode());
+
+            var tooLarge = post(client, origin, "logout", origin, "", atLimit + " ");
+            assertEquals(413, tooLarge.statusCode());
+            assertEquals("no-store", tooLarge.headers().firstValue("Cache-Control").orElseThrow());
+            assertTrue(tooLarge.headers().firstValue("Set-Cookie").isEmpty());
+        }
+    }
+
     private static ConfigurableApplicationContext startApplication(Path database) {
         String testKey = Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
         return SpringApplication.run(FlowerBroApplication.class,
