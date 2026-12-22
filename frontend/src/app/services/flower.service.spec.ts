@@ -42,4 +42,12 @@ describe('FlowerService', () => {
     expect(catalog.search({ ...all, kind: 'bouquet', occasionTags: ['white'] })).toEqual([]);
     expect(catalog.search({ ...all, occasionTags: ['white', 'party'] })).toEqual([bouquet, lily]);
   });
+
+  it('sorts by price or rating without changing the featured order', async () => {
+    const catalog = await loadCatalog();
+    expect(catalog.search({ ...all, sort: 'price-ascending' })).toEqual([rose, lily, bouquet]);
+    expect(catalog.search({ ...all, sort: 'price-descending' })).toEqual([bouquet, lily, rose]);
+    expect(catalog.search({ ...all, sort: 'rating' })).toEqual([lily, rose, bouquet]);
+    expect(catalog.search(all)).toEqual([rose, bouquet, lily]);
+  });
 });
