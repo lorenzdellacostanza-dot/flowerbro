@@ -4,7 +4,7 @@ Negozio online di bouquet e fiori recisi, con catalogo, preferiti, carrello e in
 
 ![Peonie rosa, ranuncoli e rose in un vaso di ceramica](frontend/public/editorial/hero.webp)
 
-[Avvio in locale](#installazione-e-avvio) · [Architettura](#architettura) · [API](#api) · [Deploy](#deploy)
+[Avvio in locale](#installazione-e-avvio) · [Test](#test-automatici) · [Architettura](#architettura) · [API](#api) · [Deploy](#deploy)
 
 ## Panoramica
 
@@ -89,6 +89,15 @@ pwsh ./Start-Database.ps1
 Torna al terminale aperto in `frontend`, esegui `npm start` e apri [localhost:4200](http://localhost:4200/). Spring Boot ascolta su `127.0.0.1:8080`, mentre PostgreSQL è esposto su `127.0.0.1:5433`.
 
 Per provare il rendering lato server, esegui `npm run build` e `npm run serve:ssr:frontend` da `frontend` con il backend in esecuzione. Apri [127.0.0.1:4000](http://127.0.0.1:4000/).
+
+## Test automatici
+
+Puoi eseguire le due suite separatamente, senza avviare Docker o il negozio.
+
+- **Backend** — Dalla cartella `backend`, esegui `.\gradlew.bat test` su Windows oppure `./gradlew test` su macOS e Linux. JUnit verifica i dati di consegna, le righe dell’ordine, la configurazione e gli account. I test HTTP avviano Spring Boot su una porta locale libera e usano database SQLite temporanei.
+- **Frontend** — Dalla cartella `frontend`, esegui `npm ci` per installare anche le dipendenze di sviluppo e poi `npm test -- --watch=false`. Vitest e jsdom verificano catalogo, carrello, preferiti, checkout, profilo e componenti. Per ripetere i test mentre modifichi i file, usa `npm test -- --watch`.
+
+Le risposte delle API sono simulate nei test Angular. Per verificare la registrazione degli ordini e l’aggiornamento delle giacenze su PostgreSQL, avvia l’applicazione con un database di prova seguendo le [istruzioni di avvio](#installazione-e-avvio).
 
 ## Struttura del repository
 
