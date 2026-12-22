@@ -30,4 +30,18 @@ describe('CartService', () => {
     expect(cart.count()).toBe(4);
     expect(cart.total()).toBe(38.5);
   });
+
+  it('refuses excess quantities without partially adding the requested units', async () => {
+    await loadCatalog();
+    const cart = restoreCart();
+    cart.add(rose.id, 2);
+    expect(cart.availableToAdd(rose)).toBe(1);
+    cart.add(rose.id, 2);
+    cart.add(lily.id);
+    expect(cart.quantity(rose.id)).toBe(2);
+    expect(cart.quantity(lily.id)).toBe(0);
+    cart.add(rose.id);
+    expect(cart.availableToAdd(rose)).toBe(0);
+    expect(cart.exceedsStock()).toBe(false);
+  });
 });
