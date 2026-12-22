@@ -49,4 +49,15 @@ class BackendSettingsTest {
             assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment), origin);
         }
     }
+
+    @Test
+    void requiresAnAbsoluteDatabasePathWhenServingAPublicOrigin() {
+        config.setProperty("FLOWERBRO_DB_PATH", "data/account.sqlite");
+        assertEquals(Path.of("data/account.sqlite").toAbsolutePath(), BackendSettings.load(environment).databasePath());
+
+        config.setProperty("FLOWERBRO_ORIGIN", "https://shop.example");
+        assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment));
+        config.remove("FLOWERBRO_DB_PATH");
+        assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment));
+    }
 }
