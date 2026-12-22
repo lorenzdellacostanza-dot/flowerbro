@@ -91,4 +91,29 @@ describe('AccountService', () => {
     expect(await signIn()).toBe('Il servizio account non è disponibile. Riprova tra poco.');
     expect(account.profile()).toBeNull();
   });
+
+  it('keeps the active profile until logout is confirmed and clears the pending flag', async () => {
+    request
+      .mockResolvedValueOnce(Response.json({ profile }))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const account = await openAccount();
+
+    const pending = account.signOut();
+    expect(account.signingOut()).toBe(true);
+    expect(await pending).toBeTruthy();
+    expect(account.signingOut()).toBe(false);
+    expect(account.profile()).toEqual(profile);
+
+    expect(await account.signOut()).toBeNull();
+    expect(request).toHaveBeenLastCalledWith(
+      '/api/account/logout',
+      expect.objectContaining({
+        method: 'POST',
+        body: '{}',
+      }),
+    );
+    expect(account.signingOut()).toBe(false);
+    expect(account.profile()).toBeNull();
+  });
 });
