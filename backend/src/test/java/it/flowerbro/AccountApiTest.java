@@ -119,6 +119,26 @@ class AccountApiTest {
         }
     }
 
+    @Test
+    void logoutRequiresASameOriginRequest(@TempDir Path directory) throws Exception {
+        try (var context = startApplication(directory.resolve("account.sqlite"));
+                var client = HttpClient.newHttpClient()) {
+            String origin = originOf(context);
+            var logout = request(origin, "/logout", "")
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{}"));
+            assertEquals(403, send(client, logout).statusCode());
+
+            logout.header("Origin", origin);
+            for (String site : new String[] {"cross-site", "same-site"}) {
+                var response = send(client, logout.setHeader("Sec-Fetch-Site", site));
+                assertEquals(403, response.statusCode());
+                assertTrue(response.headers().firstValue("Set-Cookie").isEmpty());
+            }
+            assertEquals(204, send(client, logout.setHeader("Sec-Fetch-Site", "same-origin")).statusCode());
+        }
+    }
+
     private static ConfigurableApplicationContext startApplication(Path database) {
         String testKey = Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
         return SpringApplication.run(FlowerBroApplication.class,
