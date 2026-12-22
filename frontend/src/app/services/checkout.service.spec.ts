@@ -58,4 +58,15 @@ describe('CheckoutService', () => {
     expect(cart.count()).toBe(0);
     expect(reload).toHaveBeenCalledOnce();
   });
+
+  it.each([
+    { reason: 'empty', quantities: {} },
+    { reason: 'discontinued item', quantities: { [rose.id]: 1, '99': 1 } },
+    { reason: 'insufficient stock', quantities: { [rose.id]: 4 } },
+  ])('stops checkout locally for an invalid cart ($reason)', async ({ quantities }) => {
+    const { checkout } = await setup(quantities);
+    const result = await checkout.confirmOrder(delivery);
+    expect(result.status).toBe('error');
+    expect(sendOrder).not.toHaveBeenCalled();
+  });
 });
