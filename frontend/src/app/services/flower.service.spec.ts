@@ -1,0 +1,28 @@
+import { TransferState } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import {
+  bouquet,
+  catalogData,
+  catalogKey,
+  lily,
+  loadCatalog,
+  rose,
+} from '../../../testing/catalog';
+import { FlowerService } from './flower.service';
+
+describe('FlowerService', () => {
+  const all = { kind: null, occasionTags: undefined, term: '', sort: 'featured' };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('consumes the server catalog once without fetching it again', async () => {
+    const fetchCatalog = vi.fn();
+    vi.stubGlobal('fetch', fetchCatalog);
+
+    const catalog = await loadCatalog();
+    expect(catalog.getAll()).toEqual([rose, bouquet, lily]);
+    expect(catalog.unavailable()).toBe(false);
+    expect(TestBed.inject(TransferState).hasKey(catalogKey)).toBe(false);
+    expect(fetchCatalog).not.toHaveBeenCalled();
+  });
+});
