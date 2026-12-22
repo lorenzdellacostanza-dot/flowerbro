@@ -29,4 +29,18 @@ describe('FlowerCard', () => {
       card.querySelector<HTMLButtonElement>('button[title="Aggiungi al carrello"]')?.disabled,
     ).toBe(true);
   });
+
+  it('updates the visible count and disables the add button at the stock limit', async () => {
+    const { card, fixture } = await renderCard(rose);
+    const button = card.querySelector<HTMLButtonElement>('button[title="Aggiungi al carrello"]')!;
+    expect(button.getAttribute('aria-label')).toContain(rose.name);
+    expect(button.disabled).toBe(false);
+    TestBed.inject(CartService).add(rose.id, 2);
+    fixture.detectChanges();
+    expect(button.textContent?.trim()).toBe('2');
+    button.click();
+    fixture.detectChanges();
+    expect(button.textContent?.trim()).toBe('3');
+    expect(button.disabled).toBe(true);
+  });
 });
