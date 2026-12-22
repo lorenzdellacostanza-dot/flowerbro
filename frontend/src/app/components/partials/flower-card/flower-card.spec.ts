@@ -43,4 +43,20 @@ describe('FlowerCard', () => {
     expect(button.textContent?.trim()).toBe('3');
     expect(button.disabled).toBe(true);
   });
+
+  it('keeps the favorite toggle accessible and synchronized with the selection', async () => {
+    const { card, fixture } = await renderCard(rose);
+    const button = card.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+    expect(button.getAttribute('aria-label')).toContain(rose.name);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    button.click();
+    fixture.detectChanges();
+    const favorites = TestBed.inject(FlowerFavoritesService);
+    expect(favorites.selectedFlowers()).toEqual([rose]);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+
+    favorites.toggle(rose);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
 });
