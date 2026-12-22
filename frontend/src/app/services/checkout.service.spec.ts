@@ -131,4 +131,23 @@ describe('CheckoutService', () => {
     expect(cart.quantity(rose.id)).toBe(2);
     expect(reload).not.toHaveBeenCalled();
   });
+
+  it('keeps new additions and assigns a new key to a repeat purchase after success', async () => {
+    const { checkout, cart } = await setup();
+    sendOrder
+      .mockResolvedValueOnce(Response.json(receipt, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ ...receipt, id: '43' }, { status: 201 }));
+    const pending = checkout.confirmOrder(delivery);
+    cart.add(bouquet.id);
+    await pending;
+    expect(cart.quantity(bouquet.id)).toBe(1);
+    expect(cart.quantity(rose.id)).toBe(0);
+
+    cart.remove(bouquet.id);
+    cart.add(rose.id, 2);
+    const result = await checkout.confirmOrder(delivery);
+    expect(result).toMatchObject({ status: 'confirmed', receipt: { id: '43' } });
+    expect(submittedOrder(1).items).toEqual(submittedOrder(0).items);
+    expect(submittedOrder(1).checkoutKey).not.toBe(submittedOrder(0).checkoutKey);
+  });
 });
