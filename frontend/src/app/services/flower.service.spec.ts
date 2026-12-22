@@ -57,4 +57,23 @@ describe('FlowerService', () => {
     expect(catalog.getRelated(bouquet)).toEqual([]);
     expect(catalog.getFlowerById('99')).toBeUndefined();
   });
+
+  it('retains the last good catalog until a complete refresh succeeds', async () => {
+    const catalog = await loadCatalog();
+    const fetchCatalog = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(Response.json({ products: [] }))
+      .mockResolvedValueOnce(Response.json(catalogData([lily])));
+    vi.stubGlobal('fetch', fetchCatalog);
+
+    await catalog.reload();
+    expect(catalog.isLoading()).toBe(false);
+    expect(catalog.getAll()).toEqual([rose, bouquet, lily]);
+    await catalog.reload();
+    expect(catalog.unavailable()).toBe(false);
+    expect(catalog.search(all)).toEqual([rose, bouquet, lily]);
+    await catalog.reload();
+    expect(catalog.search(all)).toEqual([lily]);
+  });
 });
