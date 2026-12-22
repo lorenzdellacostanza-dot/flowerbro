@@ -176,6 +176,24 @@ class CheckoutRequestTest {
         assertInvalid(order);
     }
 
+    @Test
+    void acceptsPricesInTheCatalogRangeWithoutRounding() {
+        var order = validOrder();
+        var line = order.at("/items/0").asObject();
+        for (String amount : List.of("0.00", "0.10", "99999999.99")) {
+            var price = new BigDecimal(amount);
+            line.put("expectedPrice", price);
+            assertEquals(price, CheckoutRequest.from(order).items().get(1L).expectedPrice());
+        }
+
+        for (String amount : List.of("-0.01", "0.001", "100000000.00")) {
+            line.put("expectedPrice", new BigDecimal(amount));
+            assertInvalid(order);
+        }
+        line.put("expectedPrice", "9.90");
+        assertInvalid(order);
+    }
+
     private static ObjectNode validOrder() {
         return JSON.readTree(CHECKOUT.formatted(ROSE)).asObject();
     }
