@@ -33,4 +33,13 @@ describe('FlowerService', () => {
     expect(catalog.search({ ...all, term: 'giglio white' })).toEqual([lily]);
     expect(catalog.search({ ...all, term: 'amore giglio' })).toEqual([]);
   });
+
+  it('accepts any occasion tag while still requiring the selected kind', async () => {
+    const catalog = await loadCatalog();
+    expect(catalog.search({ ...all, kind: 'stem', occasionTags: ['party', 'love'] })).toEqual([
+      rose,
+    ]);
+    expect(catalog.search({ ...all, kind: 'bouquet', occasionTags: ['white'] })).toEqual([]);
+    expect(catalog.search({ ...all, occasionTags: ['white', 'party'] })).toEqual([bouquet, lily]);
+  });
 });
