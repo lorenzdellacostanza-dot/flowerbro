@@ -37,4 +37,16 @@ class BackendSettingsTest {
         config.setProperty("FLOWERBRO_ORIGIN", "https://shop.example:8443");
         assertEquals("https://shop.example:8443", BackendSettings.load(environment).publicOrigin().toString());
     }
+
+    @Test
+    void refusesOriginsWithPathsCredentialsOrNoncanonicalPorts() {
+        for (String origin : new String[] {
+                "http://shop.example", "https://shop.example/", "https://shop.example/shop",
+                "https://user@shop.example", "https://shop.example?q=1", "https://shop.example#home",
+                "https://shop.example:443", "https://shop.example:0", "https://shop.example:65536"
+        }) {
+            config.setProperty("FLOWERBRO_ORIGIN", origin);
+            assertThrows(IllegalStateException.class, () -> BackendSettings.load(environment), origin);
+        }
+    }
 }
